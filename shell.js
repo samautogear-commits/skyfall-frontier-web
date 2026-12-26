@@ -37,9 +37,9 @@
   document.head.append(css);
   const LOOK = {
     'Drakvarn': ['<path class="wing" d="M24 24 30 2l8 7 9-3-7 18z" fill="#c9422e"/><path d="M4 30c8-1 10-7 20-7 9 0 13 1 18-5l5-6 12 5 3 5-9 1c-2 8-11 14-24 13C16 35 12 31 4 30z" fill="#e8603c"/><circle cx="54" cy="18" r="1.600" fill="#fff"/><path class="fire" d="M78 20 63 18v6z" fill="#ffd45e" style="transform-origin:0 50%"/>', ['Press Space twice to fly.', 'Shift makes you fly at full speed.', 'Raise your guard just as a blow lands.', 'Giants leave you alone if you leave them alone.']],
-    'Space Wars': ['<path class="fire" d="M-8 26 14 21v10z" fill="#66d3ff"/><path d="M10 10 34 22H14z M10 42 34 30H14z" fill="#8da0b3"/><path d="M12 20h30c10 0 18 3 22 6-4 3-12 6-22 6H12z" fill="#e4ebf1"/><path d="M40 21c7 0 11 2 14 5H38z" fill="#2f7fb8"/>', ['Get into a ship with E.', 'Stay near your friends to take a post faster.', 'Shoot from behind a wall and you live longer.', 'Turn the mouse wheel to change your gun.']],
+    'Galactic Overrun': ['<path class="fire" d="M-8 26 14 21v10z" fill="#66d3ff"/><path d="M10 10 34 22H14z M10 42 34 30H14z" fill="#8da0b3"/><path d="M12 20h30c10 0 18 3 22 6-4 3-12 6-22 6H12z" fill="#e4ebf1"/><path d="M40 21c7 0 11 2 14 5H38z" fill="#2f7fb8"/>', ['Get into a ship with E.', 'Stay near your friends to take a post faster.', 'Shoot from behind a wall and you live longer.', 'Turn the mouse wheel to change your gun.']],
     'Skyfall Frontier': ['<path class="fire" d="M-14 25 12 18v14z" fill="#ff8a3c"/><path d="M12 16h26c14 0 22 5 26 9-4 4-12 9-26 9H12c-3-5-3-13 0-18z" fill="#dfe6ea"/><path d="M20 16h8v18h-8z" fill="#3ea7c9"/><circle cx="46" cy="25" r="4.500" fill="#17313d"/>', ['Turn the mouse wheel to change your gun.', 'Sleepers do not hear you when you crouch.', 'A gold question mark is something to look at.', 'Everybody you save comes home with you.']]};
-  const look = LOOK[G.name] || LOOK['Space Wars'];
+  const look = LOOK[G.name] || LOOK['Galactic Overrun'];
   const panel = (pic, name) => {
     const e = document.createElement('div'); e.className = 'ld';
     e.innerHTML = `<div class="pic"></div><div class="in"><h1></h1><p class="sub"></p><div class="row"><div class="way"><div class="bar"><i></i><b></b></div><div class="fly"><svg viewBox="0 0 68 48">${look[0]}</svg></div></div><div class="pc"><div></div></div></div><div class="tips"></div></div>`;
