@@ -19,27 +19,58 @@
   if (window.WebGL2RenderingContext) { const ss = WebGL2RenderingContext.prototype.shaderSource; WebGL2RenderingContext.prototype.shaderSource = function (s, t) { return ss.call(this, s, slim(t)); }; }
   // play.html?quiet: no sound at all, for tests
   if (/[?&]quiet/.test(location.search)) { const c0 = AudioNode.prototype.connect; AudioNode.prototype.connect = function (to, ...r) { if (to instanceof AudioDestinationNode) { const g = this.context.createGain(); g.gain.value = 0; c0.call(g, to); return c0.call(this, g, ...r); } return c0.call(this, to, ...r); }; window.HTMLMediaElement.prototype.play = function () { this.muted = true; return Promise.resolve(); }; }
-  // 2. the loading picture
+  // 2. the loading picture. Everything on it that moves is moved by the browser's own drawing part, which goes on also while the game is busy and stands still.
   const css = document.createElement('style');
-  css.textContent = `#boot{position:fixed;inset:0;z-index:5;background:#05070c center/cover no-repeat;color:#fff;font:20px/1.4 "Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;justify-content:flex-end;transition:opacity .5s}
-#boot>div{padding:80px 6vw 6vh;background:linear-gradient(transparent,rgba(0,0,0,.85) 45%)}#boot h1{margin:0;font-size:clamp(30px,5vw,60px);line-height:1.1}#boot p{margin:.4em 0 .6em}
-#boot .bar{height:12px;background:rgba(255,255,255,.22);overflow:hidden}#boot .bar i{display:block;height:100%;background:#ffc857;transform-origin:0 0;transform:scaleX(0)}
-#boot.go .bar i{width:30%;transform:none;animation:boot 1.3s linear infinite}@keyframes boot{from{transform:translateX(-100%)}to{transform:translateX(334%)}}
-#boot button{font:inherit;font-weight:700;padding:10px 24px;border:0;background:#ffc857;color:#10231c;cursor:pointer}
+  css.textContent = `.ld{position:fixed;inset:0;z-index:5;background:#05070c;color:#fff;font:20px/1.4 "Segoe UI",system-ui,sans-serif;overflow:hidden;transition:opacity .45s}
+.ld .pic{position:absolute;inset:0;background:center/cover no-repeat;animation:ldz 26s ease-in-out infinite alternate;will-change:transform}@keyframes ldz{from{transform:scale(1.02)}to{transform:scale(1.2) translate(-3%,2%)}}
+.ld .in{position:absolute;left:0;right:0;bottom:0;padding:90px 6vw 5vh;background:linear-gradient(transparent,rgba(0,0,0,.88) 45%)}
+.ld h1{margin:0;font-size:clamp(28px,4.6vw,58px);line-height:1.1}.ld .sub{margin:.2em 0 0;color:#dfe8ee;min-height:1.4em}
+.ld .row{display:flex;align-items:center;gap:22px;margin:.7em 0 .5em}.ld .pc{flex:none;height:1.1em;line-height:1.1;overflow:hidden;font-size:clamp(34px,4.4vw,56px);font-weight:700;color:#ffc857;width:2.55em;text-align:right;font-variant-numeric:tabular-nums}.ld .pc div{will-change:transform}.ld .pc span{display:block;height:1.1em}
+.ld .way{position:relative;flex:1;height:64px}.ld .bar{position:absolute;left:0;right:0;bottom:10px;height:12px;background:rgba(255,255,255,.2);overflow:hidden}.ld .bar i{display:block;height:100%;background:#ffc857;transform-origin:0 0;transform:scaleX(0);will-change:transform}
+.ld .bar b{position:absolute;inset:0 auto 0 0;width:22%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);animation:ldg 1.7s linear infinite;will-change:transform}@keyframes ldg{from{transform:translateX(-100%)}to{transform:translateX(460%)}}
+.ld .fly{position:absolute;inset:0;will-change:transform}.ld .fly svg{position:absolute;left:-34px;bottom:18px;width:68px;height:48px;overflow:visible;animation:ldb 1.1s ease-in-out infinite alternate;will-change:transform}@keyframes ldb{from{transform:translateY(5px) rotate(-3deg)}to{transform:translateY(-6px) rotate(4deg)}}
+.ld .wing{transform-origin:50% 100%;transform-box:fill-box;animation:ldw .42s ease-in-out infinite alternate}@keyframes ldw{from{transform:scaleY(1)}to{transform:scaleY(-.45)}}.ld .fire{transform-origin:100% 50%;transform-box:fill-box;animation:ldf .16s linear infinite alternate}@keyframes ldf{from{transform:scaleX(1)}to{transform:scaleX(.55)}}
+.ld .tips{position:relative;height:1.5em;color:#c9d6de}.ld .tips span{position:absolute;left:0;opacity:0;animation:ldt 16s linear infinite}@keyframes ldt{0%{opacity:0;transform:translateY(8px)}3%,22%{opacity:1;transform:none}25%,100%{opacity:0;transform:translateY(-8px)}}
+.ld button{font:inherit;font-weight:700;padding:10px 24px;border:0;background:#ffc857;color:#10231c;cursor:pointer}
+@media(prefers-reduced-motion:reduce){.ld .pic{animation:none}}
 #grab{position:fixed;left:50%;top:12%;transform:translateX(-50%);z-index:6;background:rgba(0,0,0,.8);color:#fff;font:700 24px "Segoe UI",system-ui,sans-serif;padding:12px 26px;pointer-events:none}`;
   document.head.append(css);
-  const boot = document.createElement('div'); boot.id = 'boot';
-  boot.style.backgroundImage = `url("${base + G.pic}")`;
-  boot.innerHTML = '<div><h1></h1><p></p><div class="bar"><i></i></div></div>';
-  boot.querySelector('h1').textContent = G.name;
-  const text = boot.querySelector('p'), bar = boot.querySelector('i');
-  document.body.append(boot);
-  const say = (t) => { text.textContent = t; };
+  const LOOK = {
+    'Drakvarn': ['<path class="wing" d="M24 24 30 2l8 7 9-3-7 18z" fill="#c9422e"/><path d="M4 30c8-1 10-7 20-7 9 0 13 1 18-5l5-6 12 5 3 5-9 1c-2 8-11 14-24 13C16 35 12 31 4 30z" fill="#e8603c"/><circle cx="54" cy="18" r="1.600" fill="#fff"/><path class="fire" d="M78 20 63 18v6z" fill="#ffd45e" style="transform-origin:0 50%"/>', ['Press Space twice to fly.', 'Shift makes you fly at full speed.', 'Raise your guard just as a blow lands.', 'Giants leave you alone if you leave them alone.']],
+    'Space Wars': ['<path class="fire" d="M-8 26 14 21v10z" fill="#66d3ff"/><path d="M10 10 34 22H14z M10 42 34 30H14z" fill="#8da0b3"/><path d="M12 20h30c10 0 18 3 22 6-4 3-12 6-22 6H12z" fill="#e4ebf1"/><path d="M40 21c7 0 11 2 14 5H38z" fill="#2f7fb8"/>', ['Get into a ship with E.', 'Stay near your friends to take a post faster.', 'Shoot from behind a wall and you live longer.', 'Turn the mouse wheel to change your gun.']],
+    'Skyfall Frontier': ['<path class="fire" d="M-14 25 12 18v14z" fill="#ff8a3c"/><path d="M12 16h26c14 0 22 5 26 9-4 4-12 9-26 9H12c-3-5-3-13 0-18z" fill="#dfe6ea"/><path d="M20 16h8v18h-8z" fill="#3ea7c9"/><circle cx="46" cy="25" r="4.500" fill="#17313d"/>', ['Turn the mouse wheel to change your gun.', 'Sleepers do not hear you when you crouch.', 'A gold question mark is something to look at.', 'Everybody you save comes home with you.']]};
+  const look = LOOK[G.name] || LOOK['Space Wars'];
+  const panel = (pic, name) => {
+    const e = document.createElement('div'); e.className = 'ld';
+    e.innerHTML = `<div class="pic"></div><div class="in"><h1></h1><p class="sub"></p><div class="row"><div class="way"><div class="bar"><i></i><b></b></div><div class="fly"><svg viewBox="0 0 68 48">${look[0]}</svg></div></div><div class="pc"><div></div></div></div><div class="tips"></div></div>`;
+    e.querySelector('.pic').style.backgroundImage = `url("${pic}")`; e.querySelector('h1').textContent = name;
+    const nums = e.querySelector('.pc div'); for (let i = 0; i <= 100; i++) { const s = document.createElement('span'); s.textContent = i + '%'; nums.append(s); }
+    look[1].forEach((t, i) => { const s = document.createElement('span'); s.textContent = t; s.style.animationDelay = i * 4 + 's'; e.querySelector('.tips').append(s); });
+    const bar = e.querySelector('.bar i'), fly = e.querySelector('.fly'), sub = e.querySelector('.sub'); let at = 0, anims = [], t0 = 0, plan = null;
+    const put = (p) => { at = p; bar.style.transform = `scaleX(${p / 100})`; fly.style.transform = `translateX(${p}%)`; nums.style.transform = `translateY(${-Math.floor(p) * 1.1}em)`; };
+    const now = () => plan ? plan(performance.now() - t0) : at;
+    const stop = () => { const p = now(); for (const a of anims) a.cancel(); anims = []; plan = null; put(p); };
+    put(0);
+    return { e, sub: (t) => { if (sub.textContent !== t) sub.textContent = t; }, set: (p) => { if (plan) stop(); if (p > at) put(p); },
+      // from here on by itself: evenly up to 95 in the time it took last time, then slower and slower, but it never stands
+      run: (ms) => { stop(); const a = at, end = Math.max(95, a + 1), cut = Math.min(98.9, end); plan = (t) => t < ms ? a + (cut - a) * t / ms : cut + (99.4 - cut) * (1 - 1 / (1 + (t - ms) / ms));
+        t0 = performance.now(); const T = ms * 12, B = [], F = [], N = []; let last = -1;
+        for (let i = 0; i <= 480; i++) { const t = i < 240 ? ms * i / 240 : ms + (T - ms) * (i - 240) / 240, p = plan(t), offset = t / T; B.push({ offset, transform: `scaleX(${p / 100})` }); F.push({ offset, transform: `translateX(${p}%)` }); const n = Math.floor(p); if (n !== last || i === 480) { N.push({ offset, transform: `translateY(${-n * 1.1}em)`, easing: 'steps(1,end)' }); last = n; } }
+        const o = { duration: T, fill: 'forwards' }; anims = [bar.animate(B, o), fly.animate(F, o), nums.animate(N, o)]; },
+      off: () => { stop(); const p = at, o = { duration: 220, fill: "forwards" }; nums.style.transition = "transform .22s"; bar.animate([{ transform: `scaleX(${p / 100})` }, { transform: 'scaleX(1)' }], o); fly.animate([{ transform: `translateX(${p}%)` }, { transform: 'translateX(100%)' }], o); nums.style.transform = 'translateY(-110em)'; setTimeout(() => { e.style.opacity = 0; }, 230); setTimeout(() => e.remove(), 700); } };
+  };
+  const learn = { get: (k, d) => { try { return +localStorage.getItem('took ' + G.name + ' ' + k) || d; } catch (e) { return d; } }, put: (k, v) => { try { localStorage.setItem('took ' + G.name + ' ' + k, Math.round(v)); } catch (e) { /* no memory, no harm */ } } };
+  const main = panel(base + G.pic, G.name), boot = main.e; boot.id = 'boot'; document.body.append(boot);
+  const text = main, say = (t) => main.sub(t);
   say('Loading');
-  const fail = (t) => { say(t); const b = document.createElement('button'); b.textContent = 'Try again'; b.onclick = () => location.reload(); if (!boot.querySelector('button')) boot.firstChild.append(b); };
+  // the game calls this for every load inside it: LOAD.on(name, line below, what it is), LOAD.off()
+  let cur = null, curL = 0, curK = "", curT = 0;
+  window.LOAD = { on: (name, line, k, pic, late) => { if (cur) { cur.e.remove(); } curK = k; curL = late || 0; curT = performance.now(); cur = panel(base + (pic || G.pic), name); cur.sub(line); if (late) { cur.e.animate([{ opacity: 0 }, { opacity: 0, offset: .7 }, { opacity: 1 }], { duration: late }); } document.body.append(cur.e); cur.run(learn.get(k, 9000)); },
+    off: () => { if (!cur) return; const ms = performance.now() - curT; if (ms < curL * .8) { cur.e.remove(); cur = null; return; } learn.put(curK, Math.max(500, ms * 1.05)); cur.off(); cur = null; } };
+  const fail = (t) => { say(t); const b = document.createElement('button'); b.textContent = 'Try again'; b.onclick = () => location.reload(); if (!boot.querySelector('button')) boot.querySelector('.in').append(b); };
   // 3. the game file in pieces, four at a time. A piece that stands still is asked for again. Pieces stay on the computer for the next time.
-  const MB = 1048576, got = G.parts.map(() => 0); let kept = null;
-  const show = () => { const n = got.reduce((a, b) => a + b, 0), f = Math.min(1, n / G.size); bar.style.transform = `scaleX(${f})`; if (f < 1) say(`Loading ${Math.floor(f * 100)}%  (${Math.round(n / MB)} of ${Math.round(G.size / MB)} MB)`); else if (built() < 1) { bar.style.transform = `scaleX(${built()})`; say(`Getting the pictures ready ${Math.floor(built() * 100)}%`); } else { say("Starting the game. This takes a few seconds."); boot.classList.add("go"); } };
+  const MB = 1048576, got = G.parts.map(() => 0); let kept = null, begun = 0;
+  const show = () => { if (begun) return; const n = got.reduce((a, b) => a + b, 0), f = Math.min(1, n / G.size); if (f < 1) { main.set(f * 62); say(`Loading: ${Math.round(n / MB)} of ${Math.round(G.size / MB)} MB`); } else if (built() < 1) { main.set(62 + built() * 14); say('Painting the world'); } else { main.set(76); say('Starting the game'); begun = performance.now(); main.run(learn.get('start', 9000)); } };
   // 1c. All surfaces are built beforehand, side by side on all cores, while the game file still loads. The engine alone would build them one after the other and stand still for a minute.
   // The list comes from tools/record (see work/web-shell/readme): the exact texts the engine is going to ask for. What is not on the list is built the normal way.
   let built = () => 1;
@@ -62,7 +93,8 @@
       let left = all.slice(); const done = (p) => O.getProgramParameter.call(gl, p, par.COMPLETION_STATUS_KHR); built = () => 1 - left.length / all.length;
       // from here on the engine gets the finished ones
       const late = (g, s) => { if (rec.get(s)) { rec.set(s, false); O.compileShader.call(g, s); } };
-      P.shaderSource = function (s, t) { t = slim(t); text.set(s, t); return O.shaderSource.call(this, s, t); };
+      P.shaderSource = function (s, t) { t = slim(t); if (rest.length && !known.has(t)) while (rest.length) make(rest.shift());  // the player was faster than the list: hand in all of it now
+        text.set(s, t); return O.shaderSource.call(this, s, t); };
       P.compileShader = function (s) { if (known.has(text.get(s))) rec.set(s, true); else O.compileShader.call(this, s); };
       P.getShaderParameter = function (s, n) { return rec.get(s) && n === 0x8B81 ? true : O.getShaderParameter.call(this, s, n); };
       P.getShaderInfoLog = function (s) { return rec.get(s) ? '' : O.getShaderInfoLog.call(this, s); };
@@ -112,9 +144,11 @@
   window.fetch = (u, o) => (/(^|\/)play\.pck$/.test(String(u && u.url || u)) ? pack() : fetch0(u, o));
   const watch = setInterval(() => {
     const st = document.getElementById('status'), no = document.getElementById('status-notice');
-    if (!st) { clearInterval(watch); boot.style.opacity = 0; setTimeout(() => boot.remove(), 600); } else if (no && no.style.display === 'block' && no.textContent) { clearInterval(watch); fail(no.textContent); }
+    if (!st && !window.HOLD) { clearInterval(watch); if (begun) learn.put("start", (performance.now() - begun) * 1.05); boot.id = "gone"; main.off(); } else if (st && no && no.style.display === 'block' && no.textContent) { clearInterval(watch); fail(no.textContent); }
   }, 100);
   // 4. the mouse: a browser gives it only right after a click, so every click asks again as long as the game wants it
+  // the whole page goes to full screen, not the picture of the game alone, so that the loading picture can lie on top of it
+  { const c = document.getElementById("canvas"), de = document.documentElement; c.requestFullscreen = (o) => de.requestFullscreen(o); const g = Object.getOwnPropertyDescriptor(Document.prototype, "fullscreenElement"); if (g) Object.defineProperty(document, "fullscreenElement", { configurable: true, get: () => { const e = g.get.call(document); return e === de ? c : e; } }); }
   const cv = document.getElementById('canvas'), ask0 = cv.requestPointerLock.bind(cv), leave0 = document.exitPointerLock.bind(document);
   let want = false, had = false, sign = null;
   const hint = () => { const on = want && document.pointerLockElement !== cv && !document.getElementById('boot'); if (on && !sign) { sign = document.createElement('div'); sign.id = 'grab'; sign.textContent = 'Click to use the mouse'; document.body.append(sign); } else if (!on && sign) { sign.remove(); sign = null; } };
