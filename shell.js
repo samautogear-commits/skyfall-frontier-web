@@ -70,7 +70,7 @@
   const fail = (t) => { say(t); const b = document.createElement('button'); b.textContent = 'Try again'; b.onclick = () => location.reload(); if (!boot.querySelector('button')) boot.querySelector('.in').append(b); };
   // 3. the game file in pieces, four at a time. A piece that stands still is asked for again. Pieces stay on the computer for the next time.
   const MB = 1048576, got = G.parts.map(() => 0); let kept = null, begun = 0;
-  const show = () => { if (begun) return; const n = got.reduce((a, b) => a + b, 0), f = Math.min(1, n / G.size); if (f < 1) { main.set(f * 62); say(`Loading: ${Math.round(n / MB)} of ${Math.round(G.size / MB)} MB`); } else if (built() < 1) { main.set(62 + built() * 14); say('Painting the world'); } else { main.set(76); say('Starting the game'); begun = performance.now(); main.run(learn.get('start', 9000)); } };
+  const show = () => { if (begun) { if (built() >= 1) say('Starting the game'); return; } const n = got.reduce((a, b) => a + b, 0), f = Math.min(1, n / G.size); if (f < 1) { main.set(f * 62); say(`Loading: ${Math.round(n / MB)} of ${Math.round(G.size / MB)} MB`); } else { main.set(62); say(built() < 1 ? 'Painting the world' : 'Starting the game'); begun = performance.now(); main.run(learn.get('start', 14000)); } };
   // 1c. All surfaces are built beforehand, side by side on all cores, while the game file still loads. The engine alone would build them one after the other and stand still for a minute.
   // The list comes from tools/record (see work/web-shell/readme): the exact texts the engine is going to ask for. What is not on the list is built the normal way.
   let built = () => 1;
