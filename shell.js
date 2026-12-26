@@ -61,13 +61,13 @@
   };
   const learn = { get: (k, d) => { try { return +localStorage.getItem('took ' + G.name + ' ' + k) || d; } catch (e) { return d; } }, put: (k, v) => { try { localStorage.setItem('took ' + G.name + ' ' + k, Math.round(v)); } catch (e) { /* no memory, no harm */ } } };
   const main = panel(base + G.pic, G.name), boot = main.e; boot.id = 'boot'; document.body.append(boot);
-  const text = main, say = (t) => main.sub(t);
+  const text = main, say = (t) => { if (!stuck) main.sub(t); }; let stuck = false;
   say('Loading');
   // the game calls this for every load inside it: LOAD.on(name, line below, what it is), LOAD.off()
   let cur = null, curL = 0, curK = "", curT = 0;
   window.LOAD = { on: (name, line, k, pic, late) => { if (cur) { cur.e.remove(); } curK = k; curL = late || 0; curT = performance.now(); cur = panel(base + (pic || G.pic), name); cur.sub(line); if (late) { cur.e.animate([{ opacity: 0 }, { opacity: 0, offset: .7 }, { opacity: 1 }], { duration: late }); } document.body.append(cur.e); cur.run(learn.get(k, 9000)); },
     off: () => { if (!cur) return; const ms = performance.now() - curT; if (ms < curL * .8) { cur.e.remove(); cur = null; return; } learn.put(curK, Math.max(500, ms * 1.05)); cur.off(); cur = null; } };
-  const fail = (t) => { say(t); const b = document.createElement('button'); b.textContent = 'Try again'; b.onclick = () => location.reload(); if (!boot.querySelector('button')) boot.querySelector('.in').append(b); };
+  const fail = (t) => { say(t); stuck = true; const b = document.createElement('button'); b.textContent = 'Try again'; b.onclick = () => location.reload(); if (!boot.querySelector('button')) boot.querySelector('.in').append(b); };
   // 3. the game file in pieces, four at a time. A piece that stands still is asked for again. Pieces stay on the computer for the next time.
   const MB = 1048576, got = G.parts.map(() => 0); let kept = null, begun = 0;
   const show = () => { if (begun) { if (built() >= 1) say('Starting the game'); return; } const n = got.reduce((a, b) => a + b, 0), f = Math.min(1, n / G.size); if (f < 1) { main.set(f * 62); say(`Loading: ${Math.round(n / MB)} of ${Math.round(G.size / MB)} MB`); } else { main.set(62); say(built() < 1 ? 'Painting the world' : 'Starting the game'); begun = performance.now(); main.run(learn.get('start', 14000)); } };
