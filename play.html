@@ -2,7 +2,7 @@
 <html lang="en">
 	<head>
 		<meta charset="utf-8">
-		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
 		<title>Skyfall Frontier</title>
 		<style>
 html, body, #canvas {
@@ -95,7 +95,7 @@ body {
 
 	</head>
 	<body>
-		<canvas id="canvas">
+		<canvas id="canvas" role="application" aria-label="Skyfall Frontier, a 3D game for keyboard and mouse. The picture cannot be read by a screen reader.">
 			Your browser does not support the canvas tag.
 		</canvas>
 
@@ -105,11 +105,11 @@ body {
 
 		<div id="status">
 			<img id="status-splash" class="show-image--false fullsize--true use-filter--true" src="play.png" alt="">
-			<progress id="status-progress"></progress>
+			<progress id="status-progress" aria-label="Loading"></progress>
 			<div id="status-notice"></div>
 		</div>
 
-		<script>window.GAME={name:"Skyfall Frontier",pic:"ship.jpg",key:"game Skyfall Frontier 235c4acb39",size:49044520,parts:["part-235c4acb39-00","part-235c4acb39-01","part-235c4acb39-02","part-235c4acb39-03","part-235c4acb39-04","part-235c4acb39-05","part-235c4acb39-06","part-235c4acb39-07","part-235c4acb39-08"],esc:false,sh:"shaders-88dfe73700.json"}</script><script src="shell.js?b110ad8a"></script>
+		<script>window.GAME={name:"Skyfall Frontier",pic:"ship.jpg",key:"game Skyfall Frontier 235c4acb39",size:49044520,parts:["part-235c4acb39-00","part-235c4acb39-01","part-235c4acb39-02","part-235c4acb39-03","part-235c4acb39-04","part-235c4acb39-05","part-235c4acb39-06","part-235c4acb39-07","part-235c4acb39-08"],esc:false,sh:"shaders-88dfe73700.json"}</script><script src="shell.js?358af22d"></script>
 		<script src="play.js?9008b750"></script>
 		<script>
 const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"play","experimentalVK":false,"fileSizes":{"play.pck":49044520,"play.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};

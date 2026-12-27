@@ -42,7 +42,7 @@
   const look = LOOK[G.name] || LOOK['Galactic Overrun'];
   const panel = (pic, name) => {
     const e = document.createElement('div'); e.className = 'ld';
-    e.innerHTML = `<div class="pic"></div><div class="in"><h1></h1><p class="sub"></p><div class="row"><div class="way"><div class="bar"><i></i><b></b></div><div class="fly"><svg viewBox="0 0 68 48">${look[0]}</svg></div></div><div class="pc"><div></div></div></div><div class="tips"></div></div>`;
+    e.innerHTML = `<div class="pic"></div><div class="in"><h1></h1><p class="sub" role="status"></p><div class="row" aria-hidden="true"><div class="way"><div class="bar"><i></i><b></b></div><div class="fly"><svg viewBox="0 0 68 48">${look[0]}</svg></div></div><div class="pc"><div></div></div></div><div class="tips"></div></div>`;
     e.querySelector('.pic').style.backgroundImage = `url("${pic}")`; e.querySelector('h1').textContent = name;
     const nums = e.querySelector('.pc div'); for (let i = 0; i <= 100; i++) { const s = document.createElement('span'); s.textContent = i + '%'; nums.append(s); }
     look[1].forEach((t, i) => { const s = document.createElement('span'); s.textContent = t; s.style.animationDelay = i * 4 + 's'; e.querySelector('.tips').append(s); });
