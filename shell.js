@@ -38,6 +38,8 @@
   const LOOK = {
     'Earth Streets': ['<path d="M4 30c0-6 4-9 12-10l8-9c2-2 5-3 9-3h9c4 0 7 1 9 4l6 8c6 1 9 4 9 9v5H4z" fill="#d2ff37"/><path d="M22 20l6-7c1-1 3-2 5-2h3v9zM39 11h4c3 0 4 1 6 3l4 6H39z" fill="#17313d"/><circle cx="18" cy="35" r="6" fill="#0c1116" stroke="#c8d2d8" stroke-width="2"/><circle cx="52" cy="35" r="6" fill="#0c1116" stroke="#c8d2d8" stroke-width="2"/>', ['Press F to get into a car.', 'Press T to travel to any city on Earth.', 'Every street is a real street.', 'Press Esc for the menu.']],
     'INFINITY': ['<path class="fire" d="M-14 25 12 18v14z" fill="#8f7bff"/><path d="M12 16h26c14 0 22 5 26 9-4 4-12 9-26 9H12c-3-5-3-13 0-18z" fill="#e9ecff"/><circle cx="46" cy="25" r="4.500" fill="#3b2f7d"/>', ['Every world has its own story.', 'Press I for your things.', 'Press Space twice to fly where you can.', 'Everything you find is yours.']],
+    'Stormpost': ['<circle cx="15" cy="34" r="9" fill="none" stroke="#fdf6e6" stroke-width="4"/><circle cx="53" cy="34" r="9" fill="none" stroke="#fdf6e6" stroke-width="4"/><path d="M15 34 27 20h17l9 14M27 20l9 14H15" fill="none" stroke="#d3342c" stroke-width="4" stroke-linejoin="round"/><path d="M22 17h14v4H22zM43 12h6v3h-6z" fill="#d3342c"/><path d="M4 11h16v11H4z" fill="#fdf6e6"/><path d="m4 11 8 6 8-6" fill="none" stroke="#2456b4" stroke-width="2"/>', ['Hold Space in the air for a flip.', 'Big jumps fill your turbo.', 'Twenty lost letters are hidden on the island.', 'Lost? Press R. You are back on the road.']],
+    'Castle Arena': ['<path d="M22 21h42l12 5-12 5H22z" fill="#dfe6ee"/><path d="M22 25.200h46v1.600H22z" fill="#9fb0c2"/><path d="M17 12h5v28h-5z" fill="#ffc857"/><path d="M4 23h13v6H4z" fill="#8a2430"/><circle cx="3" cy="26" r="4" fill="#ffc857"/>', ['Dash with Shift, right through a sword.', 'A red circle on the floor? Get out of it.', 'Blue bar full? Press Q for the whirlwind.', 'Three hits in a row: the third one hurts most.']],
     'Drakvarn': ['<path class="wing" d="M24 24 30 2l8 7 9-3-7 18z" fill="#c9422e"/><path d="M4 30c8-1 10-7 20-7 9 0 13 1 18-5l5-6 12 5 3 5-9 1c-2 8-11 14-24 13C16 35 12 31 4 30z" fill="#e8603c"/><circle cx="54" cy="18" r="1.600" fill="#fff"/><path class="fire" d="M78 20 63 18v6z" fill="#ffd45e" style="transform-origin:0 50%"/>', ['Press Space twice to fly.', 'Shift makes you fly at full speed.', 'Raise your guard just as a blow lands.', 'Giants leave you alone if you leave them alone.']],
     'Galactic Overrun': ['<path class="fire" d="M-8 26 14 21v10z" fill="#66d3ff"/><path d="M10 10 34 22H14z M10 42 34 30H14z" fill="#8da0b3"/><path d="M12 20h30c10 0 18 3 22 6-4 3-12 6-22 6H12z" fill="#e4ebf1"/><path d="M40 21c7 0 11 2 14 5H38z" fill="#2f7fb8"/>', ['Get into a ship with E.', 'Stay near your friends to take a post faster.', 'Shoot from behind a wall and you live longer.', 'Turn the mouse wheel to change your gun.']],
     'Skyfall Frontier': ['<path class="fire" d="M-14 25 12 18v14z" fill="#ff8a3c"/><path d="M12 16h26c14 0 22 5 26 9-4 4-12 9-26 9H12c-3-5-3-13 0-18z" fill="#dfe6ea"/><path d="M20 16h8v18h-8z" fill="#3ea7c9"/><circle cx="46" cy="25" r="4.500" fill="#17313d"/>', ['Turn the mouse wheel to change your gun.', 'Sleepers do not hear you when you crouch.', 'A gold question mark is something to look at.', 'Everybody you save comes home with you.']]};
@@ -135,11 +137,22 @@
       } catch (e) { clearTimeout(dog); got[i] = 0; if (t >= 6) { fail('The internet stopped. Please try again.'); throw e; } await new Promise((r) => setTimeout(r, 500 * (t + 1))); }
     }
   }
+  // 3b. the second file (voices, music, ways) comes when the first one is there; the game takes it out of window.MORE (more.gd)
+  async function later() {
+    const L = G.more || []; if (!L.length) return; const all = [];
+    for (const p of L) for (let t = 0; ; t++) try {
+      const url = base + p, old = kept && await kept.match(url).catch(() => null), stop = new AbortController(), dog = setTimeout(() => stop.abort(), 90000);
+      const b = new Uint8Array(await (old || await fetch0(url, { signal: stop.signal }).then((r) => { if (!r.ok) throw new Error("answer " + r.status); return r; })).arrayBuffer()); clearTimeout(dog);
+      if (kept && !old) kept.put(url, new Response(b)).catch(() => {}); all.push(b); break;
+    } catch (e) { if (t >= 6) return; await new Promise((r) => setTimeout(r, 800 * (t + 1))); }
+    const o = new Uint8Array(all.reduce((a, b) => a + b.length, 0)); let n = 0; for (const b of all) { o.set(b, n); n += b.length; } window.MORE = o;
+  }
   async function pack() {
     try { const all = await caches.keys(); for (const k of all) if (k.startsWith('game ' + G.name) && k !== G.key || k.startsWith('Drakvarn-sw-cache-')) await caches.delete(k); kept = await caches.open(G.key); } catch (e) { kept = null; }
     const wait = G.parts.map(() => { const p = {}; p.done = new Promise((a, b) => { p.a = a; p.b = b; }); p.done.catch(() => {}); return p; });
     let next = 0; const run = async () => { while (next < wait.length) { const i = next++; await piece(i).then(wait[i].a, wait[i].b); } };
     for (let i = 0; i < 4; i++) run();
+    Promise.all(wait.map((p) => p.done)).then(later, () => {});
     let at = 0;
     return new Response(new ReadableStream({ async pull(c) { if (at >= wait.length) { await ahead; show(); return c.close(); } const b = await wait[at].done; wait[at++].done = null; c.enqueue(b); } }), { headers: { 'Content-Type': 'application/octet-stream' } });
   }
